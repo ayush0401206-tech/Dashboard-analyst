@@ -1,0 +1,420 @@
+{
+  "kpis": {
+    "Total_Students": 80,
+    "Average_Percentage": 63.62,
+    "Highest_Percentage": 93.08,
+    "Lowest_Percentage": 33.4,
+    "Total_Pass": 51,
+    "Total_Fail": 29,
+    "Pass_Percentage": 63.75
+  },
+  "top10": [
+    {
+      "Student_Rank": 1,
+      "Student_ID": 108,
+      "Student_Name": "Kavya Mehta",
+      "Total_Marks_Obtained": 1861.5,
+      "Total_Max_Marks": 2000.0,
+      "Average_Percentage": 93.08,
+      "Pass_Status": "Pass",
+      "Performance_Category": "Excellent"
+    },
+    {
+      "Student_Rank": 2,
+      "Student_ID": 112,
+      "Student_Name": "Pooja Rao",
+      "Total_Marks_Obtained": 1859.5,
+      "Total_Max_Marks": 2000.0,
+      "Average_Percentage": 92.97,
+      "Pass_Status": "Pass",
+      "Performance_Category": "Excellent"
+    },
+    {
+      "Student_Rank": 3,
+      "Student_ID": 113,
+      "Student_Name": "Karan Malhotra",
+      "Total_Marks_Obtained": 1853.5,
+      "Total_Max_Marks": 2000.0,
+      "Average_Percentage": 92.67,
+      "Pass_Status": "Pass",
+      "Performance_Category": "Excellent"
+    },
+    {
+      "Student_Rank": 4,
+      "Student_ID": 103,
+      "Student_Name": "Priya Nair",
+      "Total_Marks_Obtained": 1813.0,
+      "Total_Max_Marks": 2000.0,
+      "Average_Percentage": 90.65,
+      "Pass_Status": "Pass",
+      "Performance_Category": "Excellent"
+    },
+    {
+      "Student_Rank": 5,
+      "Student_ID": 110,
+      "Student_Name": "Neha Reddy",
+      "Total_Marks_Obtained": 1795.5,
+      "Total_Max_Marks": 2000.0,
+      "Average_Percentage": 89.78,
+      "Pass_Status": "Pass",
+      "Performance_Category": "Excellent"
+    },
+    {
+      "Student_Rank": 6,
+      "Student_ID": 104,
+      "Student_Name": "Sneha Patel",
+      "Total_Marks_Obtained": 1760.5,
+      "Total_Max_Marks": 2000.0,
+      "Average_Percentage": 88.02,
+      "Pass_Status": "Pass",
+      "Performance_Category": "Excellent"
+    },
+    {
+      "Student_Rank": 7,
+      "Student_ID": 109,
+      "Student_Name": "Arjun Joshi",
+      "Total_Marks_Obtained": 1755.0,
+      "Total_Max_Marks": 2000.0,
+      "Average_Percentage": 87.75,
+      "Pass_Status": "Pass",
+      "Performance_Category": "Excellent"
+    },
+    {
+      "Student_Rank": 8,
+      "Student_ID": 106,
+      "Student_Name": "Ananya Singh",
+      "Total_Marks_Obtained": 1679.0,
+      "Total_Max_Marks": 2000.0,
+      "Average_Percentage": 83.95,
+      "Pass_Status": "Pass",
+      "Performance_Category": "Excellent"
+    },
+    {
+      "Student_Rank": 8,
+      "Student_ID": 114,
+      "Student_Name": "Divya Kapoor",
+      "Total_Marks_Obtained": 1679.0,
+      "Total_Max_Marks": 2000.0,
+      "Average_Percentage": 83.95,
+      "Pass_Status": "Pass",
+      "Performance_Category": "Excellent"
+    },
+    {
+      "Student_Rank": 10,
+      "Student_ID": 105,
+      "Student_Name": "Rohan Gupta",
+      "Total_Marks_Obtained": 1658.5,
+      "Total_Max_Marks": 2000.0,
+      "Average_Percentage": 82.93,
+      "Pass_Status": "Pass",
+      "Performance_Category": "Excellent"
+    }
+  ],
+  "bottom10": [
+    {
+      "Bottom_Rank": 1,
+      "Student_ID": 173,
+      "Student_Name": "Nitin Malhotra",
+      "Average_Percentage": 33.4,
+      "Lowest_Subject_Pct": 16.0,
+      "Pass_Status": "Fail",
+      "Performance_Category": "Needs Improvement"
+    },
+    {
+      "Bottom_Rank": 2,
+      "Student_ID": 178,
+      "Student_Name": "Varsha Mishra",
+      "Average_Percentage": 34.17,
+      "Lowest_Subject_Pct": 21.0,
+      "Pass_Status": "Fail",
+      "Performance_Category": "Needs Improvement"
+    },
+    {
+      "Bottom_Rank": 3,
+      "Student_ID": 169,
+      "Student_Name": "Aryan Joshi",
+      "Average_Percentage": 34.8,
+      "Lowest_Subject_Pct": 20.5,
+      "Pass_Status": "Fail",
+      "Performance_Category": "Needs Improvement"
+    },
+    {
+      "Bottom_Rank": 4,
+      "Student_ID": 167,
+      "Student_Name": "Mayank Kumar",
+      "Average_Percentage": 36.58,
+      "Lowest_Subject_Pct": 19.5,
+      "Pass_Status": "Fail",
+      "Performance_Category": "Needs Improvement"
+    },
+    {
+      "Bottom_Rank": 5,
+      "Student_ID": 180,
+      "Student_Name": "Radhika Chopra",
+      "Average_Percentage": 37.25,
+      "Lowest_Subject_Pct": 23.5,
+      "Pass_Status": "Fail",
+      "Performance_Category": "Needs Improvement"
+    },
+    {
+      "Bottom_Rank": 6,
+      "Student_ID": 172,
+      "Student_Name": "Deepali Rao",
+      "Average_Percentage": 37.72,
+      "Lowest_Subject_Pct": 17.5,
+      "Pass_Status": "Fail",
+      "Performance_Category": "Needs Improvement"
+    },
+    {
+      "Bottom_Rank": 7,
+      "Student_ID": 179,
+      "Student_Name": "Dhruv Tiwari",
+      "Average_Percentage": 39.15,
+      "Lowest_Subject_Pct": 24.0,
+      "Pass_Status": "Fail",
+      "Performance_Category": "Needs Improvement"
+    },
+    {
+      "Bottom_Rank": 8,
+      "Student_ID": 176,
+      "Student_Name": "Bhakti Bansal",
+      "Average_Percentage": 42.63,
+      "Lowest_Subject_Pct": 25.0,
+      "Pass_Status": "Fail",
+      "Performance_Category": "Average"
+    },
+    {
+      "Bottom_Rank": 9,
+      "Student_ID": 175,
+      "Student_Name": "Jay Desai",
+      "Average_Percentage": 42.9,
+      "Lowest_Subject_Pct": 21.5,
+      "Pass_Status": "Fail",
+      "Performance_Category": "Average"
+    },
+    {
+      "Bottom_Rank": 10,
+      "Student_ID": 177,
+      "Student_Name": "Shubham Agarwal",
+      "Average_Percentage": 43.05,
+      "Lowest_Subject_Pct": 28.0,
+      "Pass_Status": "Fail",
+      "Performance_Category": "Average"
+    }
+  ],
+  "hidden_fail_count": 22,
+  "hidden_fail_sample": [
+    {
+      "Student_ID": 136,
+      "Student_Name": "Simran Singh",
+      "Average_Percentage": 74.1,
+      "Lowest_Subject_Pct": 38.0,
+      "Performance_Category": "Good"
+    },
+    {
+      "Student_ID": 131,
+      "Student_Name": "Kunal Sharma",
+      "Average_Percentage": 67.8,
+      "Lowest_Subject_Pct": 26.5,
+      "Performance_Category": "Good"
+    },
+    {
+      "Student_ID": 153,
+      "Student_Name": "Ashish Jain",
+      "Average_Percentage": 60.45,
+      "Lowest_Subject_Pct": 28.0,
+      "Performance_Category": "Good"
+    },
+    {
+      "Student_ID": 166,
+      "Student_Name": "Pallavi Singh",
+      "Average_Percentage": 56.17,
+      "Lowest_Subject_Pct": 36.5,
+      "Performance_Category": "Average"
+    },
+    {
+      "Student_ID": 164,
+      "Student_Name": "Jyoti Patel",
+      "Average_Percentage": 53.95,
+      "Lowest_Subject_Pct": 37.5,
+      "Performance_Category": "Average"
+    },
+    {
+      "Student_ID": 147,
+      "Student_Name": "Mohit Agarwal",
+      "Average_Percentage": 53.08,
+      "Lowest_Subject_Pct": 32.0,
+      "Performance_Category": "Average"
+    },
+    {
+      "Student_ID": 160,
+      "Student_Name": "Garima Das",
+      "Average_Percentage": 53.02,
+      "Lowest_Subject_Pct": 39.5,
+      "Performance_Category": "Average"
+    },
+    {
+      "Student_ID": 162,
+      "Student_Name": "Rachna Verma",
+      "Average_Percentage": 52.6,
+      "Lowest_Subject_Pct": 37.0,
+      "Performance_Category": "Average"
+    },
+    {
+      "Student_ID": 158,
+      "Student_Name": "Nisha Yadav",
+      "Average_Percentage": 51.65,
+      "Lowest_Subject_Pct": 34.0,
+      "Performance_Category": "Average"
+    },
+    {
+      "Student_ID": 159,
+      "Student_Name": "Kartik Menon",
+      "Average_Percentage": 51.5,
+      "Lowest_Subject_Pct": 32.5,
+      "Performance_Category": "Average"
+    }
+  ],
+  "subjects": [
+    {
+      "Subject": "Computer Science",
+      "Total_Entries": 320,
+      "Avg_Marks": 69.66,
+      "Highest_Mark": 99.0,
+      "Lowest_Mark": 30.0,
+      "Passed_Entries": 309,
+      "Failed_Entries": 11,
+      "Subject_Pass_Percentage": 96.56
+    },
+    {
+      "Subject": "English",
+      "Total_Entries": 320,
+      "Avg_Marks": 67.31,
+      "Highest_Mark": 99.0,
+      "Lowest_Mark": 26.5,
+      "Passed_Entries": 304,
+      "Failed_Entries": 16,
+      "Subject_Pass_Percentage": 95.0
+    },
+    {
+      "Subject": "Social Studies",
+      "Total_Entries": 320,
+      "Avg_Marks": 64.71,
+      "Highest_Mark": 99.0,
+      "Lowest_Mark": 25.5,
+      "Passed_Entries": 303,
+      "Failed_Entries": 17,
+      "Subject_Pass_Percentage": 94.69
+    },
+    {
+      "Subject": "Science",
+      "Total_Entries": 320,
+      "Avg_Marks": 62.57,
+      "Highest_Mark": 99.0,
+      "Lowest_Mark": 21.5,
+      "Passed_Entries": 287,
+      "Failed_Entries": 33,
+      "Subject_Pass_Percentage": 89.69
+    },
+    {
+      "Subject": "Mathematics",
+      "Total_Entries": 320,
+      "Avg_Marks": 53.87,
+      "Highest_Mark": 99.0,
+      "Lowest_Mark": 16.0,
+      "Passed_Entries": 247,
+      "Failed_Entries": 73,
+      "Subject_Pass_Percentage": 77.19
+    }
+  ],
+  "subject_student_fails": [
+    {
+      "Subject": "Mathematics",
+      "Students_Failed_At_Least_Once": 28
+    },
+    {
+      "Subject": "Science",
+      "Students_Failed_At_Least_Once": 16
+    },
+    {
+      "Subject": "Social Studies",
+      "Students_Failed_At_Least_Once": 10
+    },
+    {
+      "Subject": "English",
+      "Students_Failed_At_Least_Once": 8
+    },
+    {
+      "Subject": "Computer Science",
+      "Students_Failed_At_Least_Once": 6
+    }
+  ],
+  "semesters": [
+    {
+      "Semester": 1,
+      "Total_Students": 80,
+      "Avg_Percentage": 62.43,
+      "Highest_Percentage": 92.1,
+      "Lowest_Percentage": 32.25,
+      "Passed_Students": 54,
+      "Pass_Percentage": 67.5
+    },
+    {
+      "Semester": 2,
+      "Total_Students": 80,
+      "Avg_Percentage": 64.82,
+      "Highest_Percentage": 95.2,
+      "Lowest_Percentage": 33.9,
+      "Passed_Students": 59,
+      "Pass_Percentage": 73.75
+    }
+  ],
+  "sem_exam": [
+    {
+      "Semester": 1,
+      "Exam_Type": "Final",
+      "Avg_Percentage": 63.79,
+      "Entry_Pass_Rate": 92.25
+    },
+    {
+      "Semester": 1,
+      "Exam_Type": "Mid-Term",
+      "Avg_Percentage": 61.08,
+      "Entry_Pass_Rate": 87.75
+    },
+    {
+      "Semester": 2,
+      "Exam_Type": "Final",
+      "Avg_Percentage": 66.81,
+      "Entry_Pass_Rate": 93.5
+    },
+    {
+      "Semester": 2,
+      "Exam_Type": "Mid-Term",
+      "Avg_Percentage": 62.82,
+      "Entry_Pass_Rate": 89.0
+    }
+  ],
+  "categories": [
+    {
+      "Performance_Category": "Excellent",
+      "Student_Count": 18,
+      "Percentage_Of_Class": 22.5
+    },
+    {
+      "Performance_Category": "Good",
+      "Student_Count": 31,
+      "Percentage_Of_Class": 38.75
+    },
+    {
+      "Performance_Category": "Average",
+      "Student_Count": 24,
+      "Percentage_Of_Class": 30.0
+    },
+    {
+      "Performance_Category": "Needs Improvement",
+      "Student_Count": 7,
+      "Percentage_Of_Class": 8.75
+    }
+  ]
+}
