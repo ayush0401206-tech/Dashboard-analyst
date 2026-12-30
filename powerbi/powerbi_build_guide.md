@@ -62,7 +62,7 @@ Match the layout shown in `screenshots/01_dashboard_overview.png` or `powerbi/da
   - **Right — Donut Chart:** Pass vs Fail (`Pass_Fail_List[Status]` as Legend, `Students In Pass Status` as Values; set Pass = `#1F9D8B`, Fail = `#D64550`).
 - **Row 3 — 2 Visuals (Section B):**
   - **Left — Clustered Column Chart:** Performance Categories (`Category_List[Category]` on X-axis, `Students In Category` on Y-axis).
-  - **Right — Table Visual:** Student Records (`Student Rank`, `Student_ID`, `Student_Name`, `Average Percentage`, `Student Status`, `Performance Category`). Add conditional formatting on `Student Status` (green text for Pass, red text for Fail).
+  - **Right — Table Visual:** Student Records (`Student_ID`, `Student Rank`, `Student_Name`, `Student Percentage`, `Student Status`, `Performance Category`). Keeping `Student_ID` in the table ensures `Student Rank` stays accurate even if two students ever share the same name. Add conditional formatting on `Student Status` (green text for Pass, red text for Fail).
 
 ## 5. Quick Validation Check (Unfiltered)
 

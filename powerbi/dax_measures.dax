@@ -9,113 +9,112 @@
 Total Students =
 DISTINCTCOUNT ( student_marks[Student_ID] )
 
-// 2. Helper: Average percentage of each student under current filters
-//    (Matches PRD rule: average of individual student overall percentages)
+// 2. Base Helper: Percentage for the current filter context
+//    Returns BLANK() if Total_Marks is 0 or missing (avoids silent 0% fails).
+Student Percentage =
+DIVIDE (
+    SUM ( student_marks[Marks] ),
+    SUM ( student_marks[Total_Marks] )
+)
+// Format as: Percentage (2 decimals)
+
+// 3. Average Percentage (average of individual student overall percentages)
 Average Percentage =
 AVERAGEX (
     VALUES ( student_marks[Student_ID] ),
-    DIVIDE (
-        CALCULATE ( SUM ( student_marks[Marks] ) ),
-        CALCULATE ( SUM ( student_marks[Total_Marks] ) ),
-        0
-    )
+    [Student Percentage]
 )
 // Format as: Percentage (2 decimals)
 
-// 3. Highest Student Percentage
+// 4. Highest Student Percentage
 Highest Percentage =
 MAXX (
     VALUES ( student_marks[Student_ID] ),
-    DIVIDE (
-        CALCULATE ( SUM ( student_marks[Marks] ) ),
-        CALCULATE ( SUM ( student_marks[Total_Marks] ) ),
-        0
-    )
+    [Student Percentage]
 )
 // Format as: Percentage (2 decimals)
 
-// 4. Lowest Student Percentage
+// 5. Lowest Student Percentage
 Lowest Percentage =
 MINX (
     VALUES ( student_marks[Student_ID] ),
-    DIVIDE (
-        CALCULATE ( SUM ( student_marks[Marks] ) ),
-        CALCULATE ( SUM ( student_marks[Total_Marks] ) ),
-        0
-    )
+    [Student Percentage]
 )
 // Format as: Percentage (2 decimals)
 
-// 5. Total Pass (student must score >= 40% in EVERY filtered subject/exam)
+// 6. Total Pass (student must score >= 40% in EVERY valid filtered entry)
 Total Pass =
 COUNTROWS (
     FILTER (
         VALUES ( student_marks[Student_ID] ),
-        CALCULATE (
-            MINX (
-                student_marks,
-                DIVIDE ( student_marks[Marks], student_marks[Total_Marks], 0 )
+        VAR MinPct =
+            CALCULATE (
+                MINX (
+                    FILTER ( student_marks, student_marks[Total_Marks] > 0 ),
+                    DIVIDE ( student_marks[Marks], student_marks[Total_Marks] )
+                )
             )
-        ) >= 0.40
+        RETURN
+            NOT ISBLANK ( MinPct ) && MinPct >= 0.40
     )
 )
 
-// 6. Total Fail (student scored < 40% in at least one filtered subject/exam)
+// 7. Total Fail (student scored < 40% in at least one valid filtered entry)
 Total Fail =
 [Total Students] - [Total Pass]
 
-// 7. Pass Percentage
+// 8. Pass Percentage
 Pass Percentage =
-DIVIDE ( [Total Pass], [Total Students], 0 )
+DIVIDE ( [Total Pass], [Total Students] )
 // Format as: Percentage (2 decimals)
 
-// 8. Subject-wise Average Marks (for Subject Bar Chart)
+// 9. Subject-wise Average Marks (for Subject Bar Chart)
 Average Marks =
 AVERAGE ( student_marks[Marks] )
 // Format as: Decimal Number (2 decimals)
 
-// 9. Entry-level Subject Pass Rate (useful for Subject comparison table/tooltip)
+// 10. Entry-level Subject Pass Rate (for Subject comparison table/tooltip)
 Subject Entry Pass Rate =
 DIVIDE (
     COUNTROWS (
         FILTER (
             student_marks,
-            DIVIDE ( student_marks[Marks], student_marks[Total_Marks], 0 ) >= 0.40
+            student_marks[Total_Marks] > 0
+                && DIVIDE ( student_marks[Marks], student_marks[Total_Marks] ) >= 0.40
         )
     ),
-    COUNTROWS ( student_marks ),
-    0
+    COUNTROWS ( FILTER ( student_marks, student_marks[Total_Marks] > 0 ) )
 )
 // Format as: Percentage (2 decimals)
 
-// 10. Student Rank (works cleanly inside Student Rankings chart/table)
+// 11. Student Rank (uses Student_ID so identical names never collide)
 Student Rank =
 IF (
-    HASONEVALUE ( student_marks[Student_ID] ) || HASONEVALUE ( student_marks[Student_Name] ),
+    HASONEVALUE ( student_marks[Student_ID] ),
     RANKX (
-        ALLSELECTED ( student_marks[Student_Name] ),
-        [Average Percentage],
+        ALLSELECTED ( student_marks[Student_ID] ),
+        [Student Percentage],
         ,
         DESC,
         Skip
     )
 )
 
-// 11. Student Pass/Fail Status (for table visual)
+// 12. Student Pass/Fail Status (for table visual)
 Student Status =
 VAR MinPct =
     CALCULATE (
         MINX (
-            student_marks,
-            DIVIDE ( student_marks[Marks], student_marks[Total_Marks], 0 )
+            FILTER ( student_marks, student_marks[Total_Marks] > 0 ),
+            DIVIDE ( student_marks[Marks], student_marks[Total_Marks] )
         )
     )
 RETURN
     IF ( ISBLANK ( MinPct ), BLANK (), IF ( MinPct >= 0.40, "Pass", "Fail" ) )
 
-// 12. Performance Category (for table visual)
+// 13. Performance Category (for table visual)
 Performance Category =
-VAR Pct = [Average Percentage]
+VAR Pct = [Student Percentage]
 RETURN
     SWITCH (
         TRUE (),
@@ -127,22 +126,11 @@ RETURN
     )
 
 // ------------------------------------------------------------
-// Optional: Calculated Dimension Table for Donut & Column Charts
-// Create via: Modeling -> New Table
+// Disconnected Helper Tables for Dynamic Donut & Column Charts
+// Create each table via: Modeling -> New Table
 // ------------------------------------------------------------
 
 /*
-Dim_Students =
-SUMMARIZE (
-    student_marks,
-    student_marks[Student_ID],
-    student_marks[Student_Name]
-)
-
-// Add these Calculated Columns inside Dim_Students ONLY if you want static overall
-// categories/pass status, OR use a Measure + small Disconnected Category table
-// so the charts respond dynamically to Semester / Exam_Type slicers:
-
 Category_List =
 DATATABLE (
     "Category", STRING,
@@ -155,21 +143,20 @@ DATATABLE (
     }
 )
 
+// After creating Category_List, select the Category column and choose:
+//   Column tools -> Sort by column -> SortOrder
+
 Students In Category =
 VAR SelectedCat = SELECTEDVALUE ( Category_List[Category] )
 RETURN
     COUNTROWS (
         FILTER (
             VALUES ( student_marks[Student_ID] ),
-            VAR StudentPct =
-                DIVIDE (
-                    CALCULATE ( SUM ( student_marks[Marks] ) ),
-                    CALCULATE ( SUM ( student_marks[Total_Marks] ) ),
-                    0
-                )
+            VAR StudentPct = [Student Percentage]
             VAR Cat =
                 SWITCH (
                     TRUE (),
+                    ISBLANK ( StudentPct ), BLANK (),
                     StudentPct >= 0.75, "Excellent",
                     StudentPct >= 0.60, "Good",
                     StudentPct >= 0.40, "Average",
