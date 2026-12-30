@@ -14,10 +14,14 @@ USE student_performance_db;
 
 -- Option 2 (Fast CLI / SQL import using LOAD DATA LOCAL INFILE):
 --   Update the file path below to match where you cloned this repo.
---   Note: On MySQL 8, you may need `SET GLOBAL local_infile = 1;`
---   and to connect with `--local-infile=1`.
+--   Note: On MySQL 8, local dev setups may need `SET GLOBAL local_infile = 1;`
+--   and `--local-infile=1` when connecting. Always turn it back off afterward
+--   with `SET GLOBAL local_infile = 0;` so clients cannot leave file access open.
+--   If you re-save the CSV in Windows Excel, change '\n' below to '\r\n'.
 
 /*
+SET GLOBAL local_infile = 1;
+
 LOAD DATA LOCAL INFILE 'C:/path/to/Dashboard-analyst/data/cleaned/student_performance_cleaned.csv'
 INTO TABLE student_marks
 FIELDS TERMINATED BY ','
@@ -25,6 +29,8 @@ ENCLOSED BY '"'
 LINES TERMINATED BY '\n'
 IGNORE 1 ROWS
 (Student_ID, Student_Name, Subject, Marks, Total_Marks, Exam_Type, Semester);
+
+SET GLOBAL local_infile = 0;
 */
 
 -- Quick sanity checks to run right after importing

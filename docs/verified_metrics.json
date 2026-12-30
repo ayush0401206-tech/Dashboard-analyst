@@ -349,6 +349,18 @@
       "Students_Failed_At_Least_Once": 6
     }
   ],
+  "pass_fail": [
+    {
+      "Pass_Status": "Pass",
+      "Student_Count": 51,
+      "Share_Percentage": 63.75
+    },
+    {
+      "Pass_Status": "Fail",
+      "Student_Count": 29,
+      "Share_Percentage": 36.25
+    }
+  ],
   "semesters": [
     {
       "Semester": 1,

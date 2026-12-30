@@ -39,7 +39,7 @@ CREATE TABLE student_marks (
 );
 
 -- Helpful indexes for filtering and Power BI / analytical queries
-CREATE INDEX idx_student_id   ON student_marks (Student_ID);
+-- (Student_ID is already covered as the leftmost column of uq_student_subject_exam)
 CREATE INDEX idx_subject      ON student_marks (Subject);
 CREATE INDEX idx_exam_sem     ON student_marks (Semester, Exam_Type);
 

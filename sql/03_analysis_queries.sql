@@ -10,19 +10,28 @@ USE student_performance_db;
 -- ------------------------------------------------------------
 -- 1. OVERALL KPI SUMMARY
 --    Answers: Q1 (Overall performance) & Q6 (Pass percentage)
+--    (Uses unrounded per-student percentages to avoid double-rounding)
 -- ------------------------------------------------------------
+WITH student_exact AS (
+    SELECT
+        Student_ID,
+        (SUM(Marks) / SUM(Total_Marks)) * 100 AS Exact_Pct,
+        CASE WHEN MIN((Marks / Total_Marks) * 100) >= 40 THEN 'Pass' ELSE 'Fail' END AS Pass_Status
+    FROM student_marks
+    GROUP BY Student_ID
+)
 SELECT
     COUNT(*) AS Total_Students,
-    ROUND(AVG(Average_Percentage), 2) AS Average_Percentage,
-    ROUND(MAX(Average_Percentage), 2) AS Highest_Percentage,
-    ROUND(MIN(Average_Percentage), 2) AS Lowest_Percentage,
+    ROUND(AVG(Exact_Pct), 2) AS Average_Percentage,
+    ROUND(MAX(Exact_Pct), 2) AS Highest_Percentage,
+    ROUND(MIN(Exact_Pct), 2) AS Lowest_Percentage,
     SUM(CASE WHEN Pass_Status = 'Pass' THEN 1 ELSE 0 END) AS Total_Pass,
     SUM(CASE WHEN Pass_Status = 'Fail' THEN 1 ELSE 0 END) AS Total_Fail,
     ROUND(
         (SUM(CASE WHEN Pass_Status = 'Pass' THEN 1 ELSE 0 END) / COUNT(*)) * 100,
         2
     ) AS Pass_Percentage
-FROM vw_student_overall;
+FROM student_exact;
 
 -- ------------------------------------------------------------
 -- 2. TOP 10 PERFORMING STUDENTS WITH RANKING
@@ -107,7 +116,7 @@ ORDER BY Students_Failed_At_Least_Once DESC;
 SELECT
     Pass_Status,
     COUNT(*) AS Student_Count,
-    ROUND((COUNT(*) / (SELECT COUNT(*) FROM vw_student_overall)) * 100, 2) AS Share_Percentage
+    ROUND((COUNT(*) / SUM(COUNT(*)) OVER ()) * 100, 2) AS Share_Percentage
 FROM vw_student_overall
 GROUP BY Pass_Status
 ORDER BY Pass_Status DESC;
@@ -160,7 +169,7 @@ ORDER BY Semester, Exam_Type;
 SELECT
     Performance_Category,
     COUNT(*) AS Student_Count,
-    ROUND((COUNT(*) / (SELECT COUNT(*) FROM vw_student_overall)) * 100, 2) AS Percentage_Of_Class
+    ROUND((COUNT(*) / SUM(COUNT(*)) OVER ()) * 100, 2) AS Percentage_Of_Class
 FROM vw_student_overall
 GROUP BY Performance_Category
 ORDER BY FIELD(Performance_Category, 'Excellent', 'Good', 'Average', 'Needs Improvement');
