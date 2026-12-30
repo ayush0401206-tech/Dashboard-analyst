@@ -1,0 +1,15 @@
+# Keep text files using LF line endings so MySQL LOAD DATA and CI match everywhere
+*.csv text eol=lf
+*.sql text eol=lf
+*.py  text eol=lf
+*.dax text eol=lf
+*.md  text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.json text eol=lf
+*.html text eol=lf
+
+# Binary assets
+*.xlsx binary
+*.pbix binary
+*.png  binary
