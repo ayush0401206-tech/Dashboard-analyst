@@ -1,0 +1,20 @@
+# OS & Editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Excel temporary lock files
+~$*.xlsx
+~$*.xls
+
+# Power BI temporary cache / backup files
+*.pbix.bak
+*.pbit.bak
+
+# Python cache
+__pycache__/
+*.pyc
+.venv/
+venv/
