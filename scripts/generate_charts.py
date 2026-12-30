@@ -16,6 +16,7 @@ BASE_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CLEAN_PATH = os.path.join(BASE_DIR, "data", "cleaned", "student_performance_cleaned.csv")
 SHOTS_DIR = os.path.join(BASE_DIR, "screenshots")
 HTML_PATH = os.path.join(BASE_DIR, "powerbi", "dashboard_preview.html")
+PAGES_INDEX_PATH = os.path.join(BASE_DIR, "index.html")
 
 # Theme palette (matches powerbi/powerbi_theme.json)
 NAVY = "#1B365D"
@@ -298,7 +299,7 @@ def build_html_preview(df):
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Student Performance Analysis Dashboard (Preview)</title>
+<title>Student Performance Analysis Dashboard</title>
 <style>
   :root {{
     --navy: #1B365D;
@@ -314,17 +315,22 @@ def build_html_preview(df):
   }}
   * {{ box-sizing: border-box; margin: 0; padding: 0; }}
   body {{ font-family: 'Segoe UI', system-ui, sans-serif; background: var(--bg); color: var(--text); padding: 18px 22px; }}
-  header {{ display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; }}
+  header {{ display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }}
   header h1 {{ font-size: 21px; color: var(--navy); }}
   header p {{ font-size: 12.5px; color: var(--muted); margin-top: 2px; }}
-  .filters {{ display: flex; flex-wrap: wrap; gap: 10px; }}
+  .filters {{ display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; }}
   .filters label {{ display: flex; flex-direction: column; font-size: 11px; font-weight: 600; color: var(--muted); gap: 3px; }}
-  .filters select, .filters button {{
+  .filters select, .filters button, .toolbar input, .toolbar button {{
     padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px;
-    background: var(--card); color: var(--text); font-size: 12.5px; min-width: 130px; cursor: pointer;
+    background: var(--card); color: var(--text); font-size: 12.5px; cursor: pointer;
   }}
-  .filters button {{ min-width: auto; background: var(--navy); color: white; border: none; align-self: flex-end; font-weight: 600; }}
-  .kpis {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 16px; }}
+  .filters select {{ min-width: 125px; }}
+  .btn-primary {{ background: var(--navy) !important; color: white !important; border: none !important; font-weight: 600; }}
+  .btn-primary:hover {{ opacity: 0.92; }}
+  .slider-wrap {{ display: flex; flex-direction: column; font-size: 11px; font-weight: 600; color: var(--muted); gap: 3px; min-width: 145px; }}
+  .slider-wrap span strong {{ color: var(--navy); }}
+  .slider-wrap input[type="range"] {{ accent-color: var(--teal); cursor: pointer; }}
+  .kpis {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 14px; }}
   .kpi {{
     background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px;
     border-left: 5px solid var(--navy);
@@ -336,12 +342,18 @@ def build_html_preview(df):
   .kpi .val {{ font-size: 26px; font-weight: 700; color: var(--navy); margin: 4px 0 2px; }}
   .kpi .sub {{ font-size: 11.5px; color: var(--muted); }}
   .grid-2 {{ display: grid; grid-template-columns: 1.15fr 1.15fr 0.9fr; gap: 14px; margin-bottom: 14px; }}
-  .grid-bottom {{ display: grid; grid-template-columns: 0.9fr 1.6fr; gap: 14px; }}
+  .grid-bottom {{ display: grid; grid-template-columns: 0.85fr 1.65fr; gap: 14px; }}
   @media (max-width: 1024px) {{
     .grid-2, .grid-bottom {{ grid-template-columns: 1fr; }}
   }}
   .card {{ background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 14px 16px; }}
-  .card h2 {{ font-size: 13.5px; color: var(--navy); margin-bottom: 12px; }}
+  .card h2 {{ font-size: 13.5px; color: var(--navy); margin-bottom: 10px; }}
+  .card-head {{ display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 10px; }}
+  .card-head h2 {{ margin-bottom: 0; }}
+  .toolbar {{ display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }}
+  .toolbar input {{ cursor: text; min-width: 165px; padding: 5px 9px; font-size: 12px; }}
+  .chip {{ padding: 4px 10px; border: 1px solid var(--border); border-radius: 999px; background: #F8FAFC; font-size: 11.5px; color: var(--text); cursor: pointer; }}
+  .chip.active {{ background: var(--navy); color: white; border-color: var(--navy); font-weight: 600; }}
   .bar-row {{ display: grid; grid-template-columns: 128px 1fr 52px; align-items: center; gap: 8px; margin-bottom: 7px; font-size: 12px; }}
   .bar-track {{ background: #EEF2F6; height: 16px; border-radius: 4px; overflow: hidden; }}
   .bar-fill {{ height: 100%; border-radius: 4px; transition: width 0.25s ease; }}
@@ -349,26 +361,43 @@ def build_html_preview(df):
   .donut-wrap {{ display: flex; flex-direction: column; align-items: center; gap: 10px; }}
   .legend {{ display: flex; gap: 16px; font-size: 12.5px; }}
   .dot {{ width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 5px; }}
-  .col-chart {{ display: flex; align-items: flex-end; justify-content: space-around; height: 175px; padding-top: 18px; border-bottom: 1px solid var(--border); }}
+  .col-chart {{ display: flex; align-items: flex-end; justify-content: space-around; height: 185px; padding-top: 18px; border-bottom: 1px solid var(--border); }}
   .col-item {{ display: flex; flex-direction: column; align-items: center; gap: 5px; width: 22%; height: 100%; justify-content: flex-end; }}
   .col-bar {{ width: 70%; border-radius: 5px 5px 0 0; transition: height 0.25s ease; }}
   .col-count {{ font-size: 12px; font-weight: 700; }}
   .col-lbl {{ font-size: 11px; color: var(--muted); text-align: center; margin-top: 6px; line-height: 1.2; }}
-  .table-wrap {{ max-height: 245px; overflow-y: auto; }}
-  table {{ width: 100%; border-collapse: collapse; font-size: 12.3px; }}
-  th {{ position: sticky; top: 0; background: var(--navy); color: white; padding: 7px 8px; text-align: left; }}
+  .table-wrap {{ max-height: 265px; overflow-y: auto; border: 1px solid var(--border); border-radius: 6px; }}
+  table {{ width: 100%; border-collapse: collapse; font-size: 12.2px; }}
+  th {{ position: sticky; top: 0; background: var(--navy); color: white; padding: 7px 8px; text-align: left; cursor: pointer; user-select: none; white-space: nowrap; }}
+  th:hover {{ background: #25487A; }}
   td {{ padding: 6px 8px; border-bottom: 1px solid var(--border); }}
+  tbody tr {{ cursor: pointer; }}
+  tbody tr:hover td {{ background: #EBF3FA !important; }}
   tr:nth-child(even) td {{ background: #F8FAFC; }}
   .badge-pass {{ color: var(--teal); font-weight: 700; }}
   .badge-fail {{ color: var(--coral); font-weight: 700; }}
-  footer {{ margin-top: 14px; font-size: 11.5px; color: var(--muted); text-align: right; }}
+  .hint {{ font-size: 11px; color: var(--muted); margin-top: 6px; }}
+  footer {{ margin-top: 14px; font-size: 11.5px; color: var(--muted); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }}
+  /* Modal */
+  .modal-bg {{ display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45); align-items: center; justify-content: center; padding: 16px; z-index: 50; }}
+  .modal-bg.open {{ display: flex; }}
+  .modal {{ background: white; border-radius: 10px; max-width: 600px; width: 100%; padding: 20px 22px; box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25); max-height: 90vh; overflow-y: auto; }}
+  .modal-head {{ display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 14px; }}
+  .modal-head h3 {{ color: var(--navy); font-size: 18px; }}
+  .modal-close {{ background: #EEF2F6; border: none; border-radius: 6px; padding: 4px 10px; font-size: 13px; cursor: pointer; font-weight: 700; color: var(--navy); }}
+  .modal-stats {{ display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }}
+  .mstat {{ background: #F8FAFC; border: 1px solid var(--border); border-radius: 6px; padding: 8px 10px; }}
+  .mstat .k {{ font-size: 10.5px; color: var(--muted); text-transform: uppercase; font-weight: 700; }}
+  .mstat .v {{ font-size: 17px; color: var(--navy); font-weight: 700; margin-top: 2px; }}
+  .modal-section {{ margin-top: 12px; }}
+  .modal-section h4 {{ font-size: 12.5px; color: var(--navy); margin-bottom: 8px; }}
 </style>
 </head>
 <body>
   <header>
     <div>
       <h1>Student Performance Analysis Dashboard</h1>
-      <p>Interactive offline preview using the cleaned dataset (matches the Power BI layout &amp; DAX logic)</p>
+      <p>Interactive analytics preview &bull; Click any student row for a subject &amp; exam breakdown</p>
     </div>
     <div class="filters">
       <label>Semester
@@ -383,7 +412,11 @@ def build_html_preview(df):
       <label>Student
         <select id="fStu"><option value="ALL">All Students</option></select>
       </label>
-      <button id="btnReset" title="Reset all filters">Reset</button>
+      <div class="slider-wrap">
+        <span>Pass Mark: <strong id="passLbl">40%</strong></span>
+        <input id="passSlider" type="range" min="30" max="60" step="1" value="40" />
+      </div>
+      <button id="btnReset" class="btn-primary" title="Reset all filters">Reset</button>
     </div>
   </header>
 
@@ -428,17 +461,66 @@ def build_html_preview(df):
       </div>
     </div>
     <div class="card">
-      <h2>Student Records (Ranked)</h2>
+      <div class="card-head">
+        <h2>Student Records (<span id="tblCount">0</span>)</h2>
+        <div class="toolbar">
+          <input id="searchBox" type="search" placeholder="Search name or ID..." />
+          <button class="chip active" data-mode="all">All</button>
+          <button class="chip" data-mode="fail">At-Risk (Fail)</button>
+          <button class="chip" data-mode="hidden">Hidden Fails</button>
+          <button id="btnExport" class="btn-primary">Export CSV</button>
+        </div>
+      </div>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Rank</th><th>ID</th><th>Student Name</th><th>Avg %</th><th>Min Subject</th><th>Status</th><th>Category</th></tr></thead>
+          <thead>
+            <tr>
+              <th data-sort="rank">Rank &#x25B4;&#x25BE;</th>
+              <th data-sort="id">ID</th>
+              <th data-sort="name">Student Name</th>
+              <th data-sort="avg">Avg %</th>
+              <th data-sort="minPct">Min Subject</th>
+              <th data-sort="status">Status</th>
+              <th data-sort="cat">Category</th>
+            </tr>
+          </thead>
           <tbody id="tblBody"></tbody>
         </table>
       </div>
+      <div class="hint">Tip: Click column headers to sort, drag the Pass Mark slider for What-If analysis, or click a student row to inspect details.</div>
     </div>
   </section>
 
-  <footer>Pass rule: student must score &ge; 40% in every subject within the active filters.</footer>
+  <footer>
+    <span>Pass rule: student must score &ge; <strong id="footPass">40%</strong> in every exam entry within the active filters.</span>
+    <span>Student Performance Analysis Dashboard &bull; Excel / MySQL / Power BI</span>
+  </footer>
+
+  <!-- Student Deep-Dive Modal -->
+  <div class="modal-bg" id="modalBg" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <h3 id="modalTitle">Student Report</h3>
+          <p id="modalSub" style="font-size:12px;color:var(--muted);margin-top:2px;"></p>
+        </div>
+        <button class="modal-close" id="modalClose" aria-label="Close">Close</button>
+      </div>
+      <div class="modal-stats">
+        <div class="mstat"><div class="k">Overall Avg</div><div class="v" id="mAvg">-</div></div>
+        <div class="mstat"><div class="k">Lowest Entry</div><div class="v" id="mMin">-</div></div>
+        <div class="mstat"><div class="k">Status</div><div class="v" id="mStatus">-</div></div>
+      </div>
+      <div class="modal-section">
+        <h4>Subject-wise Average (in current filters)</h4>
+        <div id="modalSubjects"></div>
+      </div>
+      <div class="modal-section">
+        <h4>Semester &amp; Exam Progress (Mid-Term &rarr; Final)</h4>
+        <div id="modalExams" style="font-size:12.2px;color:var(--text);"></div>
+      </div>
+    </div>
+  </div>
 
 <script>
 const RAW = {data_json};
@@ -453,25 +535,17 @@ function escapeHtml(val) {{
     .replace(/'/g, '&#39;');
 }}
 
+function csvCell(val) {{
+  const s = String(val ?? '');
+  const safe = /^[=+\\-@]/.test(s) ? "'" + s : s;
+  return `"${{safe.replace(/"/g, '""')}}"`;
+}}
+
 function shortName(fullName) {{
   const parts = String(fullName || '').trim().split(/\\s+/);
   if (parts.length >= 2) return `${{parts[0]}} ${{parts[parts.length - 1][0]}}.`;
   return parts[0] || 'Unknown';
 }}
-
-const subjects = [...new Set(RAW.map(r => r[2]))].sort();
-// Key student filter by Student_ID so identical names never collide
-const stuMap = new Map();
-RAW.forEach(r => {{ if (!stuMap.has(r[0])) stuMap.set(r[0], r[1]); }});
-const studentEntries = [...stuMap.entries()].sort((a, b) => a[1].localeCompare(b[1]) || a[0] - b[0]);
-
-const fSem = document.getElementById('fSem');
-const fExam = document.getElementById('fExam');
-const fSubj = document.getElementById('fSubj');
-const fStu = document.getElementById('fStu');
-
-subjects.forEach(s => fSubj.add(new Option(s, s)));
-studentEntries.forEach(([id, name]) => fStu.add(new Option(`${{name}} (#${{id}})`, String(id))));
 
 function categoryOf(p) {{
   if (p >= 75) return 'Excellent';
@@ -480,14 +554,91 @@ function categoryOf(p) {{
   return 'Needs Improvement';
 }}
 
-function render() {{
+const subjects = [...new Set(RAW.map(r => r[2]))].sort();
+const stuMap = new Map();
+RAW.forEach(r => {{ if (!stuMap.has(r[0])) stuMap.set(r[0], r[1]); }});
+const studentEntries = [...stuMap.entries()].sort((a, b) => a[1].localeCompare(b[1]) || a[0] - b[0]);
+
+const fSem = document.getElementById('fSem');
+const fExam = document.getElementById('fExam');
+const fSubj = document.getElementById('fSubj');
+const fStu = document.getElementById('fStu');
+const passSlider = document.getElementById('passSlider');
+const searchBox = document.getElementById('searchBox');
+const modalBg = document.getElementById('modalBg');
+
+subjects.forEach(s => fSubj.add(new Option(s, s)));
+studentEntries.forEach(([id, name]) => fStu.add(new Option(`${{name}} (#${{id}})`, String(id))));
+
+let viewMode = 'all';
+let sortKey = 'rank';
+let sortDir = 1; // 1 = asc, -1 = desc
+let lastFilteredRows = [];
+let lastTableRows = [];
+
+function getActiveRows() {{
   const sem = fSem.value, exam = fExam.value, subj = fSubj.value, stu = fStu.value;
-  const rows = RAW.filter(r =>
+  return RAW.filter(r =>
     (sem === 'ALL' || String(r[6]) === sem) &&
     (exam === 'ALL' || r[5] === exam) &&
     (subj === 'ALL' || r[2] === subj) &&
     (stu === 'ALL' || String(r[0]) === stu)
   );
+}}
+
+function openStudentModal(studentId) {{
+  const passMark = Number(passSlider.value);
+  const sRows = lastFilteredRows.filter(r => r[0] === studentId && r[4] > 0);
+  if (!sRows.length) return;
+  const name = sRows[0][1];
+  const totM = sRows.reduce((a, r) => a + r[3], 0);
+  const totMax = sRows.reduce((a, r) => a + r[4], 0);
+  const avg = (totM / totMax) * 100;
+  const minPct = Math.min(...sRows.map(r => (r[3] / r[4]) * 100));
+  const passed = minPct >= passMark;
+
+  document.getElementById('modalTitle').textContent = `${{name}} (#${{studentId}})`;
+  document.getElementById('modalSub').textContent = `${{sRows.length}} exam entries in active filter selection • Pass threshold: ${{passMark}}%`;
+  document.getElementById('mAvg').textContent = avg.toFixed(2) + '%';
+  document.getElementById('mMin').textContent = minPct.toFixed(1) + '%';
+  const mStatus = document.getElementById('mStatus');
+  mStatus.textContent = passed ? 'Pass' : 'Fail';
+  mStatus.style.color = passed ? 'var(--teal)' : 'var(--coral)';
+
+  const bySubj = new Map();
+  sRows.forEach(r => {{
+    if (!bySubj.has(r[2])) bySubj.set(r[2], {{ sum: 0, tot: 0 }});
+    const b = bySubj.get(r[2]); b.sum += r[3]; b.tot += r[4];
+  }});
+  const subjArr = [...bySubj.entries()].map(([s, v]) => ({{ s, pct: (v.sum / v.tot) * 100 }})).sort((a, b) => b.pct - a.pct);
+  document.getElementById('modalSubjects').innerHTML = subjArr.map(item => `
+    <div class="bar-row">
+      <span>${{escapeHtml(item.s)}}</span>
+      <div class="bar-track"><div class="bar-fill" style="width:${{Math.min(100, Math.max(0, item.pct)).toFixed(1)}}%;background:${{item.pct < passMark ? '#D64550' : '#1F9D8B'}}"></div></div>
+      <span class="bar-val">${{item.pct.toFixed(1)}}%</span>
+    </div>`).join('');
+
+  const byExam = new Map();
+  sRows.forEach(r => {{
+    const key = `Sem ${{r[6]}} — ${{r[5]}}`;
+    if (!byExam.has(key)) byExam.set(key, {{ sum: 0, tot: 0 }});
+    const b = byExam.get(key); b.sum += r[3]; b.tot += r[4];
+  }});
+  document.getElementById('modalExams').innerHTML = [...byExam.entries()].sort().map(([k, v]) => {{
+    const pct = (v.sum / v.tot) * 100;
+    return `<div style="display:flex;justify-content:space-between;padding:4px 0;border-bottom:1px solid var(--border);"><span>${{escapeHtml(k)}}</span><strong>${{pct.toFixed(2)}}%</strong></div>`;
+  }}).join('');
+
+  modalBg.classList.add('open');
+}}
+
+function render() {{
+  const passMark = Number(passSlider.value);
+  document.getElementById('passLbl').textContent = `${{passMark}}%`;
+  document.getElementById('footPass').textContent = `${{passMark}}%`;
+
+  const rows = getActiveRows();
+  lastFilteredRows = rows;
 
   const byStu = new Map();
   const bySubj = new Map();
@@ -500,7 +651,6 @@ function render() {{
       const pct = (r[3] / r[4]) * 100;
       if (pct < st.minPct) st.minPct = pct;
     }}
-
     if (!bySubj.has(r[2])) bySubj.set(r[2], {{ sum: 0, count: 0 }});
     const sb = bySubj.get(r[2]);
     sb.sum += r[3];
@@ -509,9 +659,8 @@ function render() {{
 
   const stuList = [...byStu.values()].filter(s => s.tot > 0).map(s => {{
     const avg = (s.sum / s.tot) * 100;
-    return {{ ...s, avg, status: s.minPct >= 40 ? 'Pass' : 'Fail', cat: categoryOf(avg) }};
+    return {{ ...s, avg, status: s.minPct >= passMark ? 'Pass' : 'Fail', cat: categoryOf(avg) }};
   }}).sort((a, b) => b.avg - a.avg || a.id - b.id);
-
   stuList.forEach((s, i) => s.rank = i + 1);
 
   const n = stuList.length;
@@ -524,8 +673,8 @@ function render() {{
   document.getElementById('kAvg').textContent = avgAll.toFixed(2) + '%';
   document.getElementById('kHigh').textContent = n ? stuList[0].avg.toFixed(2) + '%' : '-';
   document.getElementById('kHighName').textContent = n ? `${{stuList[0].name}} (#${{stuList[0].id}})` : '-';
-  document.getElementById('kLow').textContent = n ? stuList[n-1].avg.toFixed(2) + '%' : '-';
-  document.getElementById('kLowName').textContent = n ? `${{stuList[n-1].name}} (#${{stuList[n-1].id}})` : '-';
+  document.getElementById('kLow').textContent = n ? stuList[n - 1].avg.toFixed(2) + '%' : '-';
+  document.getElementById('kLowName').textContent = n ? `${{stuList[n - 1].name}} (#${{stuList[n - 1].id}})` : '-';
   document.getElementById('kPassPct').textContent = passPct.toFixed(2) + '%';
   document.getElementById('kPassSplit').textContent = `${{passN}} Pass  |  ${{failN}} Fail`;
 
@@ -535,11 +684,11 @@ function render() {{
   document.getElementById('chartSubjects').innerHTML = subjList.map(s => `
     <div class="bar-row">
       <span>${{escapeHtml(s.name)}}</span>
-      <div class="bar-track"><div class="bar-fill" style="width:${{Math.min(100, Math.max(0, s.avg)).toFixed(1)}}%;background:${{s.name==='Mathematics'?'#D64550':'#2E6DA4'}}"></div></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${{Math.min(100, Math.max(0, s.avg)).toFixed(1)}}%;background:${{s.avg < passMark + 15 ? '#D64550' : '#2E6DA4'}}"></div></div>
       <span class="bar-val">${{s.avg.toFixed(1)}}</span>
     </div>`).join('');
 
-  // Top 10 students chart (matches PNG preview and Power BI build guide)
+  // Top 10 students chart
   document.getElementById('chartTop').innerHTML = stuList.slice(0, 10).map(s => `
     <div class="bar-row">
       <span title="${{escapeHtml(s.name)}} (#${{escapeHtml(s.id)}})">#${{s.rank}} ${{escapeHtml(shortName(s.name))}}</span>
@@ -547,7 +696,7 @@ function render() {{
       <span class="bar-val">${{s.avg.toFixed(1)}}%</span>
     </div>`).join('');
 
-  // Donut chart (matches 2-decimal precision on KPI card)
+  // Donut chart
   document.getElementById('legPass').textContent = passN;
   document.getElementById('legFail').textContent = failN;
   const r = 64, circ = 2 * Math.PI * r;
@@ -574,34 +723,101 @@ function render() {{
   document.getElementById('chartCats').innerHTML = cats.map(([_, col], i) => `
     <div class="col-item">
       <div class="col-count">${{counts[i]}}</div>
-      <div class="col-bar" style="height:${{(counts[i]/maxC)*130}}px;background:${{col}}"></div>
+      <div class="col-bar" style="height:${{(counts[i] / maxC) * 140}}px;background:${{col}}"></div>
     </div>`).join('');
 
-  // Table
-  document.getElementById('tblBody').innerHTML = stuList.map(s => `
-    <tr>
+  // Table search, quick view chip, and sorting
+  const q = searchBox.value.trim().toLowerCase();
+  let tblRows = stuList.filter(s => {{
+    if (viewMode === 'fail' && s.status !== 'Fail') return false;
+    if (viewMode === 'hidden' && !(s.status === 'Fail' && s.avg >= passMark)) return false;
+    if (q && !s.name.toLowerCase().includes(q) && !String(s.id).includes(q)) return false;
+    return true;
+  }});
+
+  tblRows.sort((a, b) => {{
+    const va = a[sortKey], vb = b[sortKey];
+    if (typeof va === 'string') return va.localeCompare(vb) * sortDir;
+    return (va - vb) * sortDir;
+  }});
+
+  lastTableRows = tblRows;
+  document.getElementById('tblCount').textContent = tblRows.length;
+  document.getElementById('tblBody').innerHTML = tblRows.map(s => `
+    <tr data-sid="${{s.id}}">
       <td>${{s.rank}}</td>
       <td>${{escapeHtml(s.id)}}</td>
       <td>${{escapeHtml(s.name)}}</td>
       <td>${{s.avg.toFixed(2)}}%</td>
       <td>${{s.minPct.toFixed(1)}}%</td>
-      <td class="${{s.status==='Pass'?'badge-pass':'badge-fail'}}">${{escapeHtml(s.status)}}</td>
+      <td class="${{s.status === 'Pass' ? 'badge-pass' : 'badge-fail'}}">${{escapeHtml(s.status)}}</td>
       <td>${{escapeHtml(s.cat)}}</td>
     </tr>`).join('');
 }}
 
+// Event listeners
 [fSem, fExam, fSubj, fStu].forEach(el => el.addEventListener('change', render));
+passSlider.addEventListener('input', render);
+searchBox.addEventListener('input', render);
+
+document.querySelectorAll('.chip').forEach(btn => {{
+  btn.addEventListener('click', () => {{
+    document.querySelectorAll('.chip').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    viewMode = btn.dataset.mode;
+    render();
+  }});
+}});
+
+document.querySelectorAll('th[data-sort]').forEach(th => {{
+  th.addEventListener('click', () => {{
+    const key = th.dataset.sort;
+    if (sortKey === key) sortDir *= -1;
+    else {{ sortKey = key; sortDir = 1; }}
+    render();
+  }});
+}});
+
+document.getElementById('tblBody').addEventListener('click', (e) => {{
+  const tr = e.target.closest('tr[data-sid]');
+  if (tr) openStudentModal(Number(tr.dataset.sid));
+}});
+
+document.getElementById('modalClose').addEventListener('click', () => modalBg.classList.remove('open'));
+modalBg.addEventListener('click', (e) => {{ if (e.target === modalBg) modalBg.classList.remove('open'); }});
+document.addEventListener('keydown', (e) => {{ if (e.key === 'Escape') modalBg.classList.remove('open'); }});
+
+document.getElementById('btnExport').addEventListener('click', () => {{
+  const header = ['Rank', 'Student_ID', 'Student_Name', 'Average_Percentage', 'Min_Subject_Pct', 'Status', 'Category'];
+  const lines = [header.join(',')];
+  lastTableRows.forEach(s => {{
+    lines.push([s.rank, s.id, csvCell(s.name), s.avg.toFixed(2), s.minPct.toFixed(2), csvCell(s.status), csvCell(s.cat)].join(','));
+  }});
+  const blob = new Blob([lines.join('\\n') + '\\n'], {{ type: 'text/csv;charset=utf-8;' }});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'student_performance_filtered.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+}});
+
 document.getElementById('btnReset').addEventListener('click', () => {{
   fSem.value = 'ALL'; fExam.value = 'ALL'; fSubj.value = 'ALL'; fStu.value = 'ALL';
+  passSlider.value = '40'; searchBox.value = '';
+  viewMode = 'all'; sortKey = 'rank'; sortDir = 1;
+  document.querySelectorAll('.chip').forEach(b => b.classList.toggle('active', b.dataset.mode === 'all'));
   render();
 }});
+
 render();
 </script>
 </body>
 </html>
 """
-    with open(HTML_PATH, "w", encoding="utf-8", newline="\n") as f:
-        f.write(html)
+    for out_path in (HTML_PATH, PAGES_INDEX_PATH):
+        with open(out_path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(html)
 
 
 def main():
