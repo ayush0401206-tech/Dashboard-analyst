@@ -1,0 +1,201 @@
+// ============================================================
+// Student Performance Analysis Dashboard - DAX Measures
+// Table name expected in Power BI: student_marks
+// Copy each measure below into Power BI via:
+//   Modeling -> New Measure (or inside a dedicated _Measures table)
+// ============================================================
+
+// 1. Total Students
+Total Students =
+DISTINCTCOUNT ( student_marks[Student_ID] )
+
+// 2. Helper: Average percentage of each student under current filters
+//    (Matches PRD rule: average of individual student overall percentages)
+Average Percentage =
+AVERAGEX (
+    VALUES ( student_marks[Student_ID] ),
+    DIVIDE (
+        CALCULATE ( SUM ( student_marks[Marks] ) ),
+        CALCULATE ( SUM ( student_marks[Total_Marks] ) ),
+        0
+    )
+)
+// Format as: Percentage (2 decimals)
+
+// 3. Highest Student Percentage
+Highest Percentage =
+MAXX (
+    VALUES ( student_marks[Student_ID] ),
+    DIVIDE (
+        CALCULATE ( SUM ( student_marks[Marks] ) ),
+        CALCULATE ( SUM ( student_marks[Total_Marks] ) ),
+        0
+    )
+)
+// Format as: Percentage (2 decimals)
+
+// 4. Lowest Student Percentage
+Lowest Percentage =
+MINX (
+    VALUES ( student_marks[Student_ID] ),
+    DIVIDE (
+        CALCULATE ( SUM ( student_marks[Marks] ) ),
+        CALCULATE ( SUM ( student_marks[Total_Marks] ) ),
+        0
+    )
+)
+// Format as: Percentage (2 decimals)
+
+// 5. Total Pass (student must score >= 40% in EVERY filtered subject/exam)
+Total Pass =
+COUNTROWS (
+    FILTER (
+        VALUES ( student_marks[Student_ID] ),
+        CALCULATE (
+            MINX (
+                student_marks,
+                DIVIDE ( student_marks[Marks], student_marks[Total_Marks], 0 )
+            )
+        ) >= 0.40
+    )
+)
+
+// 6. Total Fail (student scored < 40% in at least one filtered subject/exam)
+Total Fail =
+[Total Students] - [Total Pass]
+
+// 7. Pass Percentage
+Pass Percentage =
+DIVIDE ( [Total Pass], [Total Students], 0 )
+// Format as: Percentage (2 decimals)
+
+// 8. Subject-wise Average Marks (for Subject Bar Chart)
+Average Marks =
+AVERAGE ( student_marks[Marks] )
+// Format as: Decimal Number (2 decimals)
+
+// 9. Entry-level Subject Pass Rate (useful for Subject comparison table/tooltip)
+Subject Entry Pass Rate =
+DIVIDE (
+    COUNTROWS (
+        FILTER (
+            student_marks,
+            DIVIDE ( student_marks[Marks], student_marks[Total_Marks], 0 ) >= 0.40
+        )
+    ),
+    COUNTROWS ( student_marks ),
+    0
+)
+// Format as: Percentage (2 decimals)
+
+// 10. Student Rank (works cleanly inside Student Rankings chart/table)
+Student Rank =
+IF (
+    HASONEVALUE ( student_marks[Student_ID] ) || HASONEVALUE ( student_marks[Student_Name] ),
+    RANKX (
+        ALLSELECTED ( student_marks[Student_Name] ),
+        [Average Percentage],
+        ,
+        DESC,
+        Skip
+    )
+)
+
+// 11. Student Pass/Fail Status (for table visual)
+Student Status =
+VAR MinPct =
+    CALCULATE (
+        MINX (
+            student_marks,
+            DIVIDE ( student_marks[Marks], student_marks[Total_Marks], 0 )
+        )
+    )
+RETURN
+    IF ( ISBLANK ( MinPct ), BLANK (), IF ( MinPct >= 0.40, "Pass", "Fail" ) )
+
+// 12. Performance Category (for table visual)
+Performance Category =
+VAR Pct = [Average Percentage]
+RETURN
+    SWITCH (
+        TRUE (),
+        ISBLANK ( Pct ), BLANK (),
+        Pct >= 0.75, "Excellent",
+        Pct >= 0.60, "Good",
+        Pct >= 0.40, "Average",
+        "Needs Improvement"
+    )
+
+// ------------------------------------------------------------
+// Optional: Calculated Dimension Table for Donut & Column Charts
+// Create via: Modeling -> New Table
+// ------------------------------------------------------------
+
+/*
+Dim_Students =
+SUMMARIZE (
+    student_marks,
+    student_marks[Student_ID],
+    student_marks[Student_Name]
+)
+
+// Add these Calculated Columns inside Dim_Students ONLY if you want static overall
+// categories/pass status, OR use a Measure + small Disconnected Category table
+// so the charts respond dynamically to Semester / Exam_Type slicers:
+
+Category_List =
+DATATABLE (
+    "Category", STRING,
+    "SortOrder", INTEGER,
+    {
+        { "Excellent", 1 },
+        { "Good", 2 },
+        { "Average", 3 },
+        { "Needs Improvement", 4 }
+    }
+)
+
+Students In Category =
+VAR SelectedCat = SELECTEDVALUE ( Category_List[Category] )
+RETURN
+    COUNTROWS (
+        FILTER (
+            VALUES ( student_marks[Student_ID] ),
+            VAR StudentPct =
+                DIVIDE (
+                    CALCULATE ( SUM ( student_marks[Marks] ) ),
+                    CALCULATE ( SUM ( student_marks[Total_Marks] ) ),
+                    0
+                )
+            VAR Cat =
+                SWITCH (
+                    TRUE (),
+                    StudentPct >= 0.75, "Excellent",
+                    StudentPct >= 0.60, "Good",
+                    StudentPct >= 0.40, "Average",
+                    "Needs Improvement"
+                )
+            RETURN
+                Cat = SelectedCat
+        )
+    )
+
+Pass_Fail_List =
+DATATABLE (
+    "Status", STRING,
+    "SortOrder", INTEGER,
+    {
+        { "Pass", 1 },
+        { "Fail", 2 }
+    }
+)
+
+Students In Pass Status =
+VAR SelectedStatus = SELECTEDVALUE ( Pass_Fail_List[Status] )
+RETURN
+    SWITCH (
+        SelectedStatus,
+        "Pass", [Total Pass],
+        "Fail", [Total Fail]
+    )
+*/
